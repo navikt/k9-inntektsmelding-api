@@ -58,6 +58,6 @@ OpenAPI 3.x-spesifikasjonen genereres fra koden og eksponeres på:
 ### Feilformat
 
 Feil returneres som `ErrorResponse` med en kode fra `EksponertFeilmelding`. Vanlige statuskoder:
-`400` (ugyldig input), `401` (manglende/ugyldig token eller scope), `403` (ingen tilgang til organisasjonen),
-`404` (ikke funnet), `500` (intern feil).
+`400` (ugyldig input), `401` (manglende/ugyldig token eller scope, eller systemet mangler tilgang til organisasjonen i Altinn),
+`403` (arbeidstaker har ikke aktivt arbeidsforhold i organisasjonen ved innsending), `404` (ikke funnet), `500` (intern feil).
 

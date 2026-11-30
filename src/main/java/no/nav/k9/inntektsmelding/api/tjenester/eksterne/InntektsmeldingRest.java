@@ -74,9 +74,10 @@ public class InntektsmeldingRest {
         content = @Content(schema = @Schema(implementation = java.util.UUID.class)))
     @ApiResponse(responseCode = "400", description = "Valideringsfeil eller ugyldig inntektsmelding (f.eks. inntekt avviker fra A-inntekt uten endringsårsak)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering",
+    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering, eller systemet har ikke tilgang til oppgitt organisasjon i Altinn (IKKE_TILGANG_ALTINN)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "403", description = "Ikke tilgang til oppgitt organisasjon")
+    @ApiResponse(responseCode = "403", description = "Arbeidstaker har ikke et aktivt arbeidsforhold i organisasjonen på startdato (MANGLER_ARBEIDSFORHOLD)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "404", description = "Forespørselen ble ikke funnet",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "409", description = "Duplikat – inntektsmelding er identisk med siste innsendte",
@@ -136,6 +137,10 @@ public class InntektsmeldingRest {
                 return Response.status(Response.Status.SERVICE_UNAVAILABLE)
                     .entity(errorResponse)
                     .build();
+            } else if (FeilkodeDto.MANGLER_ARBEIDSFORHOLD.equals(response.feilinformasjon().feilkode())) {
+                return Response.status(Response.Status.FORBIDDEN)
+                    .entity(errorResponse)
+                    .build();
             } else {
                 return Response.status(Response.Status.BAD_REQUEST)
                     .entity(errorResponse)
@@ -154,9 +159,10 @@ public class InntektsmeldingRest {
         content = @Content(schema = @Schema(implementation = java.util.UUID.class)))
     @ApiResponse(responseCode = "400", description = "Valideringsfeil eller ugyldig refusjonskrav",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering",
+    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering, eller systemet har ikke tilgang til oppgitt organisasjon i Altinn (IKKE_TILGANG_ALTINN)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "403", description = "Ikke tilgang til oppgitt organisasjon")
+    @ApiResponse(responseCode = "403", description = "Arbeidstaker har ikke et aktivt arbeidsforhold i organisasjonen på startdato (MANGLER_ARBEIDSFORHOLD)",
+        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "409", description = "Duplikat – refusjonskrav er identisk med siste innsendte",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "503", description = "A-inntekt er midlertidig utilgjengelig. Prøv igjen om litt.",
@@ -194,6 +200,10 @@ public class InntektsmeldingRest {
                 return Response.status(Response.Status.SERVICE_UNAVAILABLE)
                     .entity(errorResponse)
                     .build();
+            } else if (FeilkodeDto.MANGLER_ARBEIDSFORHOLD.equals(response.feilinformasjon().feilkode())) {
+                return Response.status(Response.Status.FORBIDDEN)
+                    .entity(errorResponse)
+                    .build();
             } else {
                 return Response.status(Response.Status.BAD_REQUEST)
                     .entity(errorResponse)
@@ -209,9 +219,8 @@ public class InntektsmeldingRest {
         content = @Content(schema = @Schema(implementation = InntektsmeldingDto.class)))
     @ApiResponse(responseCode = "400", description = "Ugyldig UUID-format",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering",
+    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering, eller systemet har ikke tilgang til oppgitt organisasjon i Altinn (IKKE_TILGANG_ALTINN)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "403", description = "Ikke tilgang til oppgitt organisasjon")
     @ApiResponse(responseCode = "404", description = "Inntektsmeldingen ble ikke funnet",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "500", description = "Intern serverfeil",
@@ -248,9 +257,8 @@ public class InntektsmeldingRest {
         content = @Content(array = @ArraySchema(schema = @Schema(implementation = InntektsmeldingDto.class))))
     @ApiResponse(responseCode = "400", description = "Ugyldig periode (fom er etter tom)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering",
+    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering, eller systemet har ikke tilgang til oppgitt organisasjon i Altinn (IKKE_TILGANG_ALTINN)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "403", description = "Ikke tilgang til oppgitt organisasjon")
     @ApiResponse(responseCode = "500", description = "Intern serverfeil",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public Response hentInntektsmeldinger(@NotNull @Valid InntektsmeldingFilter inntektsmeldingFilter) {

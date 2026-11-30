@@ -68,9 +68,8 @@ public class ForespørselRest {
         content = @Content(schema = @Schema(implementation = ForespørselDto.class)))
     @ApiResponse(responseCode = "400", description = "Ugyldig UUID-format",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering",
+    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering, eller systemet har ikke tilgang til oppgitt organisasjon i Altinn (IKKE_TILGANG_ALTINN)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "403", description = "Ikke tilgang til oppgitt organisasjon")
     @ApiResponse(responseCode = "404", description = "Forespørselen ble ikke funnet",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "500", description = "Intern serverfeil",
@@ -103,9 +102,8 @@ public class ForespørselRest {
         content = @Content(array = @ArraySchema(schema = @Schema(implementation = ForespørselDto.class))))
     @ApiResponse(responseCode = "400", description = "Ugyldig periode (fom er etter tom)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering",
+    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering, eller systemet har ikke tilgang til oppgitt organisasjon i Altinn (IKKE_TILGANG_ALTINN)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "403", description = "Ikke tilgang til oppgitt organisasjon")
     @ApiResponse(responseCode = "500", description = "Intern serverfeil",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public Response hentForespørsler(@NotNull @Valid ForespørselFilter filterRequest) {
