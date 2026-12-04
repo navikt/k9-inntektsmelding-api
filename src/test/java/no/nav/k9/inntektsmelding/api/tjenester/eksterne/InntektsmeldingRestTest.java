@@ -195,6 +195,58 @@ class InntektsmeldingRestTest {
         assertThat(response.getStatus()).isEqualTo(Response.Status.SERVICE_UNAVAILABLE.getStatusCode());
     }
 
+    @Test
+    void skal_returnere_forbidden_når_arbeidstaker_mangler_arbeidsforhold_for_inntektsmelding() {
+        // Arrange
+        var orgnummer = "999999999";
+        var fødselsnummer = "12345678901";
+        var forespørselUuid = UUID.randomUUID();
+        var forespørsel = new Forespørsel(1L, forespørselUuid, new Organisasjonsnummer(orgnummer), fødselsnummer,
+            LocalDate.now(), ForespørselStatus.UNDER_BEHANDLING, YtelseType.PLEIEPENGER_SYKT_BARN,
+            List.of(), LocalDateTime.now());
+        var inntektsmeldingRequest = new InntektsmeldingRequest(
+            forespørselUuid,
+            fødselsnummer,
+            LocalDate.now(),
+            YtelseType.PLEIEPENGER_SYKT_BARN,
+            new InntektInfo(BigDecimal.valueOf(25000.00), List.of()),
+            new Refusjon(BigDecimal.valueOf(25000.00), List.of()),
+            List.of(),
+            new Kontaktinformasjon("Kontaktperson", "12345678"),
+            new Avsender("TestSystem", "1.0.0")
+        );
+        when(k9inntektsmeldingTjeneste.hentForespørsel(forespørselUuid)).thenReturn(forespørsel);
+        when(k9inntektsmeldingTjeneste.sendInntektsmelding(any(), any()))
+            .thenReturn(new SendInntektsmeldingResponse(false, null,
+                new FeilInfo(FeilkodeDto.MANGLER_ARBEIDSFORHOLD, "Mangler arbeidsforhold", forespørselUuid.toString())));
+
+        // Act
+        var response = inntektsmeldingRest.sendInntektsmelding(inntektsmeldingRequest);
+
+        // Assert
+        assertThat(response.getStatus()).isEqualTo(Response.Status.FORBIDDEN.getStatusCode());
+        var errorResponse = (ErrorResponse) response.getEntity();
+        assertThat(errorResponse.feilkode()).isEqualTo(FeilkodeDto.MANGLER_ARBEIDSFORHOLD.name());
+    }
+
+    @Test
+    void skal_returnere_forbidden_når_arbeidstaker_mangler_arbeidsforhold_for_refusjonskrav_omsorgspenger() {
+        // Arrange
+        var refusjonskravRequest = lagRefusjonskravOmsorgspengerRequest("999999999", gyldigOmsorgspengerInfo());
+
+        when(k9inntektsmeldingTjeneste.sendRefusjonOmsorgspenger(any()))
+            .thenReturn(new SendRefusjonOmsorgspengerResponse(false, null,
+                new FeilInfo(FeilkodeDto.MANGLER_ARBEIDSFORHOLD, "Mangler arbeidsforhold", null)));
+
+        // Act
+        var response = inntektsmeldingRest.sendRefusjonskravOmsorgspenger(refusjonskravRequest);
+
+        // Assert
+        assertThat(response.getStatus()).isEqualTo(Response.Status.FORBIDDEN.getStatusCode());
+        var errorResponse = (ErrorResponse) response.getEntity();
+        assertThat(errorResponse.feilkode()).isEqualTo(FeilkodeDto.MANGLER_ARBEIDSFORHOLD.name());
+    }
+
     private RefusjonskravOmsorgspengerRequest lagRefusjonskravOmsorgspengerRequest(String orgnummer, OmsorgspengerInfo omsorgspengerInfo) {
         return new RefusjonskravOmsorgspengerRequest(
             "12345678901",
