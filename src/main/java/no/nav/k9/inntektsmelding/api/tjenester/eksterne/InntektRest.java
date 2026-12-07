@@ -69,9 +69,8 @@ public class InntektRest {
         content = @Content(schema = @Schema(implementation = InntektDto.class)))
     @ApiResponse(responseCode = "400", description = "Ugyldig UUID-format",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering",
+    @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering, eller systemet har ikke tilgang til oppgitt organisasjon i Altinn (IKKE_TILGANG_ALTINN)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "403", description = "Ikke tilgang til oppgitt organisasjon")
     @ApiResponse(responseCode = "404", description = "`TOM_FORESPOERSEL`: forespørselen ble ikke funnet. `INNTEKT_IKKE_TILGJENGELIG`: inntekt kunne ikke hentes fra A-ordningen, prøv igjen senere",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "500", description = "Intern serverfeil",
