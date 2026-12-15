@@ -15,6 +15,7 @@ import no.nav.k9.inntektsmelding.api.typer.YtelseTypeDto;
 public record Inntektsmelding(
     Long loepenr,
     UUID inntektsmeldingUuid,
+    UUID forespørselUuid,
     String fnr,
     YtelseTypeDto ytelse,
     Organisasjonsnummer orgnr,

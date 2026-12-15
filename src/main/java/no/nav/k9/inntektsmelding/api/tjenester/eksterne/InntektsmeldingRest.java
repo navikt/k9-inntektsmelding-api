@@ -70,7 +70,7 @@ public class InntektsmeldingRest {
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Send inn inntektsmelding",
         description = "Sender inn en inntektsmelding for en gitt forespørsel. Inntekten valideres mot A-inntekt og duplikater avvises.")
-    @ApiResponse(responseCode = "200", description = "Inntektsmeldingen ble mottatt. Returnerer UUID til den innsendte inntektsmeldingen.",
+    @ApiResponse(responseCode = "200", description = "Inntektsmeldingen ble mottatt. Returnerer UUID-en til inntektsmeldingen, som er samme verdi som inntektsmeldingId. Hvis A-inntekt er utilgjengelig, blir inntektsmeldingen likevel mottatt med status MOTTATT og kontrollert når A-inntekt er tilgjengelig igjen.",
         content = @Content(schema = @Schema(implementation = java.util.UUID.class)))
     @ApiResponse(responseCode = "400", description = "Valideringsfeil eller ugyldig inntektsmelding (f.eks. inntekt avviker fra A-inntekt uten endringsårsak)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
@@ -80,9 +80,7 @@ public class InntektsmeldingRest {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "404", description = "Forespørselen ble ikke funnet",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "409", description = "Duplikat – inntektsmelding er identisk med siste innsendte",
-        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "503", description = "A-inntekt er midlertidig utilgjengelig. Prøv igjen om litt.",
+    @ApiResponse(responseCode = "409", description = "Duplikat: inntektsmeldingen er identisk med den siste innsendte for samme forespørsel. referanseId er inntektsmeldingId til den eksisterende inntektsmeldingen.",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "500", description = "Intern serverfeil",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
@@ -155,7 +153,7 @@ public class InntektsmeldingRest {
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Send inn refusjonskrav for omsorgspenger",
         description = "Sender inn et refusjonskrav for omsorgspenger. Krever ingen forespørsel siden refusjonskrav for omsorgspenger ikke er knyttet til en forespørsel.")
-    @ApiResponse(responseCode = "200", description = "Refusjonskravet ble mottatt. Returnerer UUID til det innsendte refusjonskravet.",
+    @ApiResponse(responseCode = "200", description = "Refusjonskravet ble mottatt. Returnerer UUID-en til refusjonskravet, som er samme verdi som inntektsmeldingId. Hvis A-inntekt er utilgjengelig, blir refusjonskravet likevel mottatt med status MOTTATT og kontrollert når A-inntekt er tilgjengelig igjen.",
         content = @Content(schema = @Schema(implementation = java.util.UUID.class)))
     @ApiResponse(responseCode = "400", description = "Valideringsfeil eller ugyldig refusjonskrav",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
@@ -163,9 +161,7 @@ public class InntektsmeldingRest {
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "403", description = "Arbeidstaker har ikke et aktivt arbeidsforhold i organisasjonen på startdato (MANGLER_ARBEIDSFORHOLD)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "409", description = "Duplikat – refusjonskrav er identisk med siste innsendte",
-        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "503", description = "A-inntekt er midlertidig utilgjengelig. Prøv igjen om litt.",
+    @ApiResponse(responseCode = "409", description = "Duplikat: refusjonskravet er identisk med det siste innsendte for samme arbeidsgiver, arbeidstaker og startdato. referanseId er inntektsmeldingId til det eksisterende refusjonskravet.",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "500", description = "Intern serverfeil",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
