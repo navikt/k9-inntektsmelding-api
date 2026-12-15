@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import no.nav.k9.inntektsmelding.api.typer.EndringsaarsakDto;
+import no.nav.k9.inntektsmelding.api.typer.InnsendingstypeDto;
 import no.nav.k9.inntektsmelding.api.typer.InntektsmeldingStatus;
 import no.nav.k9.inntektsmelding.api.typer.NaturalytelsetypeDto;
 import no.nav.k9.inntektsmelding.api.typer.Organisasjonsnummer;
@@ -37,6 +38,7 @@ class InntektsmeldingMapperTest {
 
         assertThat(dto.inntektsmeldingId()).isEqualTo(TEST_UUID);
         assertThat(dto.forespoerselId()).isEqualTo(FORESPØRSEL_UUID);
+        assertThat(dto.typeInnsending()).isEqualTo(InnsendingstypeDto.FORESPURT_EKSTERN);
         assertThat(dto.soekerFnr()).isEqualTo(FNR);
         assertThat(dto.ytelse()).isEqualTo(YtelseTypeDto.PLEIEPENGER_SYKT_BARN);
         assertThat(dto.arbeidsgiver().orgnr()).isEqualTo(ORGNR);
@@ -236,7 +238,8 @@ class InntektsmeldingMapperTest {
             naturalytelser,
             endringsårsaker,
             status,
-            null
+            null,
+            InnsendingstypeDto.FORESPURT_EKSTERN
         );
     }
 }

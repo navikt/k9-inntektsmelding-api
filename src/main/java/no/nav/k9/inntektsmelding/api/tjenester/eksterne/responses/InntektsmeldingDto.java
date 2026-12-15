@@ -12,6 +12,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 import no.nav.k9.inntektsmelding.api.typer.EndringsaarsakDto;
+import no.nav.k9.inntektsmelding.api.typer.InnsendingstypeDto;
 import no.nav.k9.inntektsmelding.api.typer.InntektsmeldingStatus;
 import no.nav.k9.inntektsmelding.api.typer.NaturalytelsetypeDto;
 import no.nav.k9.inntektsmelding.api.typer.YtelseTypeDto;
@@ -29,7 +30,8 @@ public record InntektsmeldingDto(@NotNull Long loepenr,
                                  RefusjonResponse refusjon,
                                  List<NaturalytelseResponse> naturalytelser,
                                  @NotNull InntektsmeldingStatus status,
-                                 OmsorgspengerInfoResponse omsorgspengerInfo) {
+                                 OmsorgspengerInfoResponse omsorgspengerInfo,
+                                 @NotNull InnsendingstypeDto typeInnsending) {
 
     public record Inntekt(@NotNull BigDecimal beloep, @NotNull LocalDate inntektsdato, @NotNull List<InntektEndringsårsaker> endringAarsaker) {
     }

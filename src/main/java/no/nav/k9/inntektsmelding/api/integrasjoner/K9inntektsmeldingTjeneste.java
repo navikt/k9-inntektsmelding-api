@@ -150,7 +150,8 @@ public class K9inntektsmeldingTjeneste {
                 .map(e -> new Inntektsmelding.Endringsårsaker(mapEndringsårsakTilApiType(e.årsak()), e.fom(), e.tom(), e.bleKjentFom()))
                 .toList(),
             mapInntektsmeldingStatusDto(response.status()),
-            mapOmsorgspengerTilDomeneobjekt(response.omsorgspenger())
+            mapOmsorgspengerTilDomeneobjekt(response.omsorgspenger()),
+            KodeverkMapper.mapInnsendingstype(response.typeInnsending())
         );
     }
 
