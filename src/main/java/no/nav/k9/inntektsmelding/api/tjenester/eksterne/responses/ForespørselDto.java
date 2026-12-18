@@ -22,7 +22,7 @@ public record ForespørselDto(@NotNull Long loepenr,
                              @NotNull LocalDate startdato,
                              @NotNull StatusDto status,
                              @NotNull YtelseTypeDto ytelseType,
-                             @Schema(description = "Fraværsperiodene arbeidstakeren har søkt omsorgspenger for. Fylles bare ut for OMSORGSPENGER, ellers tom liste. Nav oppretter forespørsel for omsorgspenger bare når arbeidstakeren har søkt selv.")
+                             @Schema(description = "Fraværsperiodene arbeidstakeren har søkt omsorgspenger for. Fylles bare ut for OMSORGSPENGER når arbeidstakeren har søkt selv, ellers tom liste. Forespørsler som Nav oppretter ved mottak av refusjonskrav, har tom liste. Fraværsdagene ligger da i omsorgspengerInfo på inntektsmeldingen.")
                              List<@Valid Periode> etterspurtePerioder,
                              @NotNull LocalDateTime opprettetTid) {
 
