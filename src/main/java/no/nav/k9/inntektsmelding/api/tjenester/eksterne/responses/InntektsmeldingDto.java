@@ -56,14 +56,16 @@ public record InntektsmeldingDto(@NotNull Long loepenr,
     }
 
     public record OmsorgspengerInfoResponse(@NotNull Boolean harUtbetaltPliktigeDager,
-                                    List<@Valid FraværHeleDagenPeriode> fraværHeleDagenPerioder,
-                                    List<@Valid FraværDelerAvDagenResponse> fravaerDelerAvDager) {
+                                            List<@Valid FraværHeleDagenPeriode> fraværHeleDagenPerioder,
+                                            List<@Valid FraværDelerAvDagenResponse> fravaerDelerAvDager) {
 
         public record FraværHeleDagenPeriode(@NotNull LocalDate fom,
-                                             @NotNull LocalDate tom) {}
+                                             @NotNull LocalDate tom) {
+        }
 
         public record FraværDelerAvDagenResponse(@NotNull LocalDate dato,
-                                         @NotNull BigDecimal timer) {}
+                                                 @NotNull BigDecimal timer) {
+        }
     }
 }
 
