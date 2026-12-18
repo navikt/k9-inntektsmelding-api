@@ -22,7 +22,7 @@ public record ForespørselDto(@NotNull Long loepenr,
                              @NotNull LocalDate startdato,
                              @NotNull StatusDto status,
                              @NotNull YtelseTypeDto ytelseType,
-                             @Schema(description = "Fraværsperiodene arbeidstakeren har søkt omsorgspenger for. Fylles bare ut for OMSORGSPENGER, ellers null. Nav oppretter forespørsel for omsorgspenger bare når arbeidstakeren har søkt selv.")
+                             @Schema(description = "Fraværsperiodene arbeidstakeren har søkt omsorgspenger for. Fylles bare ut for OMSORGSPENGER, ellers tom liste. Nav oppretter forespørsel for omsorgspenger bare når arbeidstakeren har søkt selv.")
                              List<@Valid Periode> etterspurtePerioder,
                              @NotNull LocalDateTime opprettetTid) {
 
