@@ -391,6 +391,7 @@ class InntektsmeldingRestTest {
         return new Inntektsmelding(
             1L,
             UUID.randomUUID(),
+            UUID.randomUUID(),
             "12345678901",
             YtelseTypeDto.PLEIEPENGER_SYKT_BARN,
             new Organisasjonsnummer(orgnr),

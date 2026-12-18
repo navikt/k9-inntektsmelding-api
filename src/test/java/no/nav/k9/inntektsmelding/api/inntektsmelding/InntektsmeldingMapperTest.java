@@ -20,6 +20,7 @@ import no.nav.vedtak.konfig.Tid;
 class InntektsmeldingMapperTest {
 
     private static final UUID TEST_UUID = UUID.randomUUID();
+    private static final UUID FORESPØRSEL_UUID = UUID.randomUUID();
     private static final String FNR = "12345678901";
     private static final String ORGNR = "123456789";
     private static final LocalDate STARTDATO = LocalDate.of(2024, 1, 1);
@@ -35,6 +36,7 @@ class InntektsmeldingMapperTest {
         var dto = InntektsmeldingMapper.mapTilDto(inntektsmelding);
 
         assertThat(dto.inntektsmeldingId()).isEqualTo(TEST_UUID);
+        assertThat(dto.forespoerselId()).isEqualTo(FORESPØRSEL_UUID);
         assertThat(dto.soekerFnr()).isEqualTo(FNR);
         assertThat(dto.ytelse()).isEqualTo(YtelseTypeDto.PLEIEPENGER_SYKT_BARN);
         assertThat(dto.arbeidsgiver().orgnr()).isEqualTo(ORGNR);
@@ -218,6 +220,7 @@ class InntektsmeldingMapperTest {
         return new Inntektsmelding(
             1L,
             TEST_UUID,
+            FORESPØRSEL_UUID,
             FNR,
             YtelseTypeDto.PLEIEPENGER_SYKT_BARN,
             new Organisasjonsnummer(ORGNR),
