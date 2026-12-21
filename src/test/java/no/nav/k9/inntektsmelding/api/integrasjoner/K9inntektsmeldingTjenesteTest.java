@@ -29,6 +29,7 @@ import no.nav.k9.inntektsmelding.api.tjenester.eksterne.requests.Naturalytelse;
 import no.nav.k9.inntektsmelding.api.tjenester.eksterne.requests.Refusjon;
 import no.nav.k9.inntektsmelding.api.typer.EndringsaarsakDto;
 import no.nav.k9.inntektsmelding.api.typer.ForespørselStatus;
+import no.nav.k9.inntektsmelding.api.typer.InnsendingstypeDto;
 import no.nav.k9.inntektsmelding.api.typer.InntektsmeldingStatus;
 import no.nav.k9.inntektsmelding.api.typer.NaturalytelsetypeDto;
 import no.nav.k9.inntektsmelding.api.typer.Organisasjonsnummer;
@@ -286,6 +287,8 @@ class K9inntektsmeldingTjenesteTest {
         assertThat(inntektsmelding.refusjon()).isEmpty();
         assertThat(inntektsmelding.bortfaltNaturalytelsePerioder()).isEmpty();
         assertThat(inntektsmelding.endringAvInntektÅrsaker()).isEmpty();
+        assertThat(inntektsmelding.forespørselUuid()).isEqualTo(dto.forespørselUuid());
+        assertThat(inntektsmelding.typeInnsending()).isEqualTo(InnsendingstypeDto.OMSORGSPENGER_REFUSJON_EKSTERN);
     }
 
     @Test
@@ -353,7 +356,8 @@ class K9inntektsmeldingTjenesteTest {
             null,  // bortfaltNaturalytelsePerioder
             null,  // endringAvInntektÅrsaker
             InntektsmeldingStatusDto.GODKJENT,
-            null   // omsorgspenger
+            null,  // omsorgspenger
+            no.nav.k9.inntektsmelding.felles.InnsendingstypeDto.OMSORGSPENGER_REFUSJON_EKSTERN
         );
     }
 }

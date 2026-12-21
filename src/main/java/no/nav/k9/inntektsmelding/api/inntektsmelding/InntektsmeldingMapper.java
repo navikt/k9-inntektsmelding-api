@@ -37,7 +37,8 @@ public class InntektsmeldingMapper {
             refusjon,
             naturalytelser,
             inntektsmelding.status(),
-            omsorgspengerInfo);
+            omsorgspengerInfo,
+            inntektsmelding.typeInnsending());
     }
 
     private static List<InntektsmeldingDto.NaturalytelseResponse> mapNaturalytelser(Inntektsmelding inntektsmelding) {

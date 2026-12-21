@@ -47,4 +47,14 @@ public class KodeverkMapper {
             case UTGÅTT -> ForespørselStatus.UTGÅTT;
         };
     }
+
+    public static InnsendingstypeDto mapInnsendingstype(no.nav.k9.inntektsmelding.felles.InnsendingstypeDto innsendingstype) {
+        return switch (innsendingstype) {
+            case FORESPURT -> InnsendingstypeDto.FORESPURT;
+            case FORESPURT_EKSTERN -> InnsendingstypeDto.FORESPURT_EKSTERN;
+            case ARBEIDSGIVER_INITIERT -> InnsendingstypeDto.ARBEIDSGIVER_INITIERT;
+            case OMSORGSPENGER_REFUSJON -> InnsendingstypeDto.OMSORGSPENGER_REFUSJON;
+            case OMSORGSPENGER_REFUSJON_EKSTERN -> InnsendingstypeDto.OMSORGSPENGER_REFUSJON_EKSTERN;
+        };
+    }
 }

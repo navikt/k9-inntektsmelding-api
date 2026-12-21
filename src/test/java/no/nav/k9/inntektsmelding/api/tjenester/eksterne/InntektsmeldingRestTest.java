@@ -19,6 +19,7 @@ import no.nav.k9.inntektsmelding.api.tjenester.eksterne.requests.OmsorgspengerIn
 import no.nav.k9.inntektsmelding.api.tjenester.eksterne.requests.Refusjon;
 import no.nav.k9.inntektsmelding.api.tjenester.eksterne.requests.RefusjonskravOmsorgspengerRequest;
 import no.nav.k9.inntektsmelding.api.typer.ForespørselStatus;
+import no.nav.k9.inntektsmelding.api.typer.InnsendingstypeDto;
 import no.nav.k9.inntektsmelding.api.typer.InntektsmeldingStatus;
 import no.nav.k9.inntektsmelding.api.typer.Organisasjonsnummer;
 import no.nav.k9.inntektsmelding.api.typer.YtelseType;
@@ -407,7 +408,8 @@ class InntektsmeldingRestTest {
             List.of(),
             List.of(),
             InntektsmeldingStatus.GODKJENT,
-            null
+            null,
+            InnsendingstypeDto.FORESPURT_EKSTERN
         );
     }
 }

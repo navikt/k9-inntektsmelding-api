@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 import no.nav.k9.inntektsmelding.api.typer.EndringsaarsakDto;
+import no.nav.k9.inntektsmelding.api.typer.InnsendingstypeDto;
 import no.nav.k9.inntektsmelding.api.typer.InntektsmeldingStatus;
 import no.nav.k9.inntektsmelding.api.typer.NaturalytelsetypeDto;
 import no.nav.k9.inntektsmelding.api.typer.Organisasjonsnummer;
@@ -31,7 +32,8 @@ public record Inntektsmelding(
     List<BortfaltNaturalytelse> bortfaltNaturalytelsePerioder,
     List<Endringsårsaker> endringAvInntektÅrsaker,
     InntektsmeldingStatus status,
-    OmsorgspengerInfo omsorgspengerInfo) {
+    OmsorgspengerInfo omsorgspengerInfo,
+    InnsendingstypeDto typeInnsending) {
 
     public record Refusjon(LocalDate fom,
                            BigDecimal beløp) {
