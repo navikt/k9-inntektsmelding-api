@@ -124,6 +124,7 @@ public class K9inntektsmeldingTjeneste {
         return new Inntektsmelding(
             response.loepenr(),
             response.inntektsmeldingUuid(),
+            response.forespørselUuid(),
             response.fnr().fnr(),
             KodeverkMapper.mapTilDto(KodeverkMapper.mapYtelseType(response.ytelseType())),
             new Organisasjonsnummer(response.arbeidsgiver().orgnr()),

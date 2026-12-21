@@ -18,6 +18,7 @@ import no.nav.k9.inntektsmelding.api.typer.YtelseTypeDto;
 
 public record InntektsmeldingDto(@NotNull Long loepenr,
                                  @NotNull UUID inntektsmeldingId,
+                                 @NotNull UUID forespoerselId,
                                  @NotNull @Pattern(regexp = "^\\d{11}$") String soekerFnr,
                                  @NotNull YtelseTypeDto ytelse,
                                  @NotNull InntektsmeldingArbeidsgiver arbeidsgiver,
@@ -25,10 +26,10 @@ public record InntektsmeldingDto(@NotNull Long loepenr,
                                  @NotNull Inntekt inntekt,
                                  @NotNull LocalDateTime innsendtTid,
                                  @NotNull AvsenderSystem avsender,
-                                 Refusjon refusjon,
-                                 List<Naturalytelse> naturalytelser,
+                                 RefusjonResponse refusjon,
+                                 List<NaturalytelseResponse> naturalytelser,
                                  @NotNull InntektsmeldingStatus status,
-                                 OmsorgspengerInfo omsorgspengerInfo) {
+                                 OmsorgspengerInfoResponse omsorgspengerInfo) {
 
     public record Inntekt(@NotNull BigDecimal beloep, @NotNull LocalDate inntektsdato, @NotNull List<InntektEndringsårsaker> endringAarsaker) {
     }
@@ -36,13 +37,13 @@ public record InntektsmeldingDto(@NotNull Long loepenr,
     public record InntektsmeldingArbeidsgiver(@NotNull @Pattern(regexp = "^\\d{9}$") String orgnr, @NotNull Kontaktperson kontaktperson) {
     }
 
-    public record Refusjon(@NotNull BigDecimal beloepPerMaaned, @NotNull List<RefusjonEndring> endringer) {
+    public record RefusjonResponse(@NotNull BigDecimal beloepPerMaaned, @NotNull List<RefusjonEndringResponse> endringer) {
     }
 
     public record InntektEndringsårsaker(@NotNull EndringsaarsakDto aarsak, LocalDate fom, LocalDate tom, LocalDate bleKjentFom) {
     }
 
-    public record RefusjonEndring(@NotNull BigDecimal beloepPerMaaned, @NotNull LocalDate fom) {
+    public record RefusjonEndringResponse(@NotNull BigDecimal beloepPerMaaned, @NotNull LocalDate fom) {
     }
 
     public record AvsenderSystem(@NotNull String systemNavn, @NotNull String systemVersjon) {
@@ -51,18 +52,20 @@ public record InntektsmeldingDto(@NotNull Long loepenr,
     public record Kontaktperson(@NotNull String navn, @NotNull String telefonnummer) {
     }
 
-    public record Naturalytelse(@NotNull BigDecimal verdi, @NotNull LocalDate sluttdato, @NotNull NaturalytelsetypeDto naturalytelse) {
+    public record NaturalytelseResponse(@NotNull BigDecimal verdi, @NotNull LocalDate sluttdato, @NotNull NaturalytelsetypeDto naturalytelse) {
     }
 
-    public record OmsorgspengerInfo(@NotNull Boolean harUtbetaltPliktigeDager,
-                                    List<@Valid FraværHeleDagenPeriode> fraværHeleDagenPerioder,
-                                    List<@Valid FraværDelerAvDagen> fravaerDelerAvDager) {
+    public record OmsorgspengerInfoResponse(@NotNull Boolean harUtbetaltPliktigeDager,
+                                            List<@Valid FraværHeleDagenPeriode> fraværHeleDagenPerioder,
+                                            List<@Valid FraværDelerAvDagenResponse> fravaerDelerAvDager) {
 
         public record FraværHeleDagenPeriode(@NotNull LocalDate fom,
-                                             @NotNull LocalDate tom) {}
+                                             @NotNull LocalDate tom) {
+        }
 
-        public record FraværDelerAvDagen(@NotNull LocalDate dato,
-                                         @NotNull BigDecimal timer) {}
+        public record FraværDelerAvDagenResponse(@NotNull LocalDate dato,
+                                                 @NotNull BigDecimal timer) {
+        }
     }
 }
 
