@@ -1,5 +1,8 @@
 package no.nav.k9.inntektsmelding.api.tjenester.eksterne;
 
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 
 import jakarta.enterprise.context.RequestScoped;
@@ -36,8 +39,11 @@ import no.nav.k9.inntektsmelding.api.tjenester.eksterne.requests.Inntektsmelding
 import no.nav.k9.inntektsmelding.api.tjenester.eksterne.requests.InntektsmeldingRequest;
 import no.nav.k9.inntektsmelding.api.tjenester.eksterne.requests.RefusjonskravOmsorgspengerRequest;
 import no.nav.k9.inntektsmelding.api.tjenester.eksterne.responses.InntektsmeldingDto;
+import no.nav.k9.inntektsmelding.api.tjenester.eksterne.responses.SendInntektsmeldingResponsDto;
+import no.nav.k9.inntektsmelding.api.typer.KodeverkMapper;
 import no.nav.k9.inntektsmelding.api.typer.Organisasjonsnummer;
 import no.nav.k9.inntektsmelding.felles.FeilkodeDto;
+import no.nav.k9.inntektsmelding.felles.InntektsmeldingStatusDto;
 
 @RequestScoped
 @Consumes(MediaType.APPLICATION_JSON)
@@ -51,8 +57,10 @@ public class InntektsmeldingRest {
     private static final String SEND_REFUSJONSKRAV_OMSORGSPENGER = "/refusjonskrav-omsorgspenger/send";
     private static final String HENT_INNTEKTSMELDING = "/hent/{inntektsmeldingId}";
     private static final String HENT_INNTEKTSMELDINGER = "/hent/inntektsmeldinger";
+    static final LocalDate NYTT_SVARFORMAT_FOM = LocalDate.of(2027, 1, 11);
     private K9inntektsmeldingTjeneste k9inntektsmeldingTjeneste;
     private Tilgang tilgang;
+    private Clock klokke;
 
     InntektsmeldingRest() {
         // for CDI proxy
@@ -60,8 +68,13 @@ public class InntektsmeldingRest {
 
     @Inject
     public InntektsmeldingRest(K9inntektsmeldingTjeneste k9inntektsmeldingTjeneste, Tilgang tilgang) {
+        this(k9inntektsmeldingTjeneste, tilgang, Clock.system(ZoneId.of("Europe/Oslo")));
+    }
+
+    InntektsmeldingRest(K9inntektsmeldingTjeneste k9inntektsmeldingTjeneste, Tilgang tilgang, Clock klokke) {
         this.k9inntektsmeldingTjeneste = k9inntektsmeldingTjeneste;
         this.tilgang = tilgang;
+        this.klokke = klokke;
     }
 
     @POST
@@ -70,8 +83,8 @@ public class InntektsmeldingRest {
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Send inn inntektsmelding",
         description = "Sender inn en inntektsmelding for en gitt forespørsel. Inntekten valideres mot A-inntekt og duplikater avvises.")
-    @ApiResponse(responseCode = "200", description = "Inntektsmeldingen ble mottatt. Returnerer UUID-en til inntektsmeldingen, som er samme verdi som inntektsmeldingId. Hvis A-inntekt er utilgjengelig, blir inntektsmeldingen likevel mottatt med status MOTTATT og kontrollert når A-inntekt er tilgjengelig igjen.",
-        content = @Content(schema = @Schema(implementation = java.util.UUID.class)))
+    @ApiResponse(responseCode = "200", description = "Inntektsmeldingen ble mottatt. Returnerer inntektsmeldingId og status. Til og med 10. januar 2027 returneres bare inntektsmeldingId som tekst. Hvis A-inntekt er utilgjengelig, blir inntektsmeldingen likevel mottatt med status MOTTATT og kontrollert når A-inntekt er tilgjengelig igjen.",
+        content = @Content(schema = @Schema(implementation = SendInntektsmeldingResponsDto.class)))
     @ApiResponse(responseCode = "400", description = "Valideringsfeil eller ugyldig inntektsmelding (f.eks. inntekt avviker fra A-inntekt uten endringsårsak)",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering, eller systemet har ikke tilgang til oppgitt organisasjon i Altinn (IKKE_TILGANG_ALTINN)",
@@ -121,7 +134,7 @@ public class InntektsmeldingRest {
         var response = k9inntektsmeldingTjeneste.sendInntektsmelding(inntektsmeldingRequest, forespørsel);
 
         if (response.success()) {
-            return Response.ok(response.inntektsmeldingUuid()).build();
+            return Response.ok(lagSendInnSvar(response.inntektsmeldingUuid(), response.status())).build();
         } else {
             var errorResponse = new ErrorResponse(response.feilinformasjon().feilkode().name(),
                 response.feilinformasjon().feilmelding(),
@@ -153,8 +166,8 @@ public class InntektsmeldingRest {
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Send inn refusjonskrav for omsorgspenger",
         description = "Sender inn et refusjonskrav for omsorgspenger. Krever ingen forespørsel siden refusjonskrav for omsorgspenger ikke er knyttet til en forespørsel.")
-    @ApiResponse(responseCode = "200", description = "Refusjonskravet ble mottatt. Returnerer UUID-en til refusjonskravet, som er samme verdi som inntektsmeldingId. Hvis A-inntekt er utilgjengelig, blir refusjonskravet likevel mottatt med status MOTTATT og kontrollert når A-inntekt er tilgjengelig igjen.",
-        content = @Content(schema = @Schema(implementation = java.util.UUID.class)))
+    @ApiResponse(responseCode = "200", description = "Refusjonskravet ble mottatt. Returnerer inntektsmeldingId og status. Til og med 10. januar 2027 returneres bare inntektsmeldingId som tekst. Hvis A-inntekt er utilgjengelig, blir refusjonskravet likevel mottatt med status MOTTATT og kontrollert når A-inntekt er tilgjengelig igjen.",
+        content = @Content(schema = @Schema(implementation = SendInntektsmeldingResponsDto.class)))
     @ApiResponse(responseCode = "400", description = "Valideringsfeil eller ugyldig refusjonskrav",
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "401", description = "Mangler gyldig autentisering, eller systemet har ikke tilgang til oppgitt organisasjon i Altinn (IKKE_TILGANG_ALTINN)",
@@ -182,7 +195,7 @@ public class InntektsmeldingRest {
         var response = k9inntektsmeldingTjeneste.sendRefusjonOmsorgspenger(refusjonskravRequest);
 
         if (response.success()) {
-            return Response.ok(response.inntektsmeldingUuid()).build();
+            return Response.ok(lagSendInnSvar(response.inntektsmeldingUuid(), response.status())).build();
         } else {
             var errorResponse = new ErrorResponse(response.feilinformasjon().feilkode().name(),
                 response.feilinformasjon().feilmelding(),
@@ -307,7 +320,11 @@ public class InntektsmeldingRest {
     private boolean datoerErUgyldige(InntektsmeldingFilter filterRequest) {
         return filterRequest.fom() != null && filterRequest.tom() != null && filterRequest.fom().isAfter(filterRequest.tom());
     }
+
+    private Object lagSendInnSvar(UUID inntektsmeldingId, InntektsmeldingStatusDto status) {
+        if (LocalDate.now(klokke).isBefore(NYTT_SVARFORMAT_FOM)) {
+            return inntektsmeldingId;
+        }
+        return new SendInntektsmeldingResponsDto(inntektsmeldingId, KodeverkMapper.mapInntektsmeldingStatus(status));
+    }
 }
-
-
-

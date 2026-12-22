@@ -57,4 +57,12 @@ public class KodeverkMapper {
             case OMSORGSPENGER_REFUSJON_EKSTERN -> InnsendingstypeDto.OMSORGSPENGER_REFUSJON_EKSTERN;
         };
     }
+
+    public static InntektsmeldingStatus mapInntektsmeldingStatus(no.nav.k9.inntektsmelding.felles.InntektsmeldingStatusDto status) {
+        return switch (status) {
+            case AVVIST -> InntektsmeldingStatus.AVVIST;
+            case MOTTATT -> InntektsmeldingStatus.MOTTATT;
+            case GODKJENT -> InntektsmeldingStatus.GODKJENT;
+        };
+    }
 }

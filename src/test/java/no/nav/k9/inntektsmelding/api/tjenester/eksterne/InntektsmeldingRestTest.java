@@ -10,6 +10,7 @@ import no.nav.k9.inntektsmelding.api.server.exceptions.EksponertFeilmelding;
 import no.nav.k9.inntektsmelding.api.server.exceptions.ErrorResponse;
 import no.nav.k9.inntektsmelding.api.server.exceptions.InntektsmeldingAPIException;
 import no.nav.k9.inntektsmelding.api.tjenester.eksterne.responses.InntektsmeldingDto;
+import no.nav.k9.inntektsmelding.api.tjenester.eksterne.responses.SendInntektsmeldingResponsDto;
 import no.nav.k9.inntektsmelding.api.tjenester.eksterne.requests.Avsender;
 import no.nav.k9.inntektsmelding.api.tjenester.eksterne.requests.InntektInfo;
 import no.nav.k9.inntektsmelding.api.tjenester.eksterne.requests.InntektsmeldingFilter;
@@ -26,6 +27,7 @@ import no.nav.k9.inntektsmelding.api.typer.YtelseType;
 import no.nav.k9.inntektsmelding.api.typer.YtelseTypeDto;
 import no.nav.k9.inntektsmelding.felles.FeilInfo;
 import no.nav.k9.inntektsmelding.felles.FeilkodeDto;
+import no.nav.k9.inntektsmelding.felles.InntektsmeldingStatusDto;
 import no.nav.k9.inntektsmelding.imapi.inntektsmelding.SendInntektsmeldingResponse;
 import no.nav.k9.inntektsmelding.imapi.inntektsmelding.SendRefusjonOmsorgspengerResponse;
 
@@ -38,8 +40,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 
@@ -61,7 +65,54 @@ class InntektsmeldingRestTest {
 
     @BeforeEach
     void setUp() {
-        inntektsmeldingRest = new InntektsmeldingRest(k9inntektsmeldingTjeneste, tilgang);
+        inntektsmeldingRest = restPåDato(InntektsmeldingRest.NYTT_SVARFORMAT_FOM);
+    }
+
+    private InntektsmeldingRest restPåDato(LocalDate dato) {
+        var oslo = ZoneId.of("Europe/Oslo");
+        return new InntektsmeldingRest(k9inntektsmeldingTjeneste, tilgang, Clock.fixed(dato.atStartOfDay(oslo).toInstant(), oslo));
+    }
+
+    @Test
+    void skal_returnere_bare_uuid_for_refusjonskrav_før_nytt_svarformat() {
+        var orgnummer = "999999999";
+        var responseUuid = UUID.randomUUID();
+        when(k9inntektsmeldingTjeneste.sendRefusjonOmsorgspenger(any()))
+            .thenReturn(new SendRefusjonOmsorgspengerResponse(true, responseUuid, InntektsmeldingStatusDto.GODKJENT, null));
+
+        var response = restPåDato(InntektsmeldingRest.NYTT_SVARFORMAT_FOM.minusDays(1))
+            .sendRefusjonskravOmsorgspenger(lagRefusjonskravOmsorgspengerRequest(orgnummer, gyldigOmsorgspengerInfo()));
+
+        assertThat(response.getStatus()).isEqualTo(Response.Status.OK.getStatusCode());
+        assertThat(response.getEntity()).isEqualTo(responseUuid);
+    }
+
+    @Test
+    void skal_returnere_bare_uuid_for_send_inn_før_nytt_svarformat() {
+        var forespørselUuid = UUID.randomUUID();
+        var responseUuid = UUID.randomUUID();
+        var forespørsel = new Forespørsel(1L, forespørselUuid, new Organisasjonsnummer("999999999"), "12345678901",
+            LocalDate.now(), ForespørselStatus.UNDER_BEHANDLING, YtelseType.PLEIEPENGER_SYKT_BARN,
+            List.of(), LocalDateTime.now());
+        var request = new InntektsmeldingRequest(
+            forespørselUuid,
+            "12345678901",
+            LocalDate.now(),
+            YtelseType.PLEIEPENGER_SYKT_BARN,
+            new InntektInfo(BigDecimal.valueOf(25000.00), List.of()),
+            new Refusjon(BigDecimal.valueOf(25000.00), List.of()),
+            List.of(),
+            new Kontaktinformasjon("Kontaktperson", "12345678"),
+            new Avsender("TestSystem", "1.0.0")
+        );
+        when(k9inntektsmeldingTjeneste.hentForespørsel(forespørselUuid)).thenReturn(forespørsel);
+        when(k9inntektsmeldingTjeneste.sendInntektsmelding(any(), any()))
+            .thenReturn(new SendInntektsmeldingResponse(true, responseUuid, InntektsmeldingStatusDto.GODKJENT, null));
+
+        var response = restPåDato(InntektsmeldingRest.NYTT_SVARFORMAT_FOM.minusDays(1)).sendInntektsmelding(request);
+
+        assertThat(response.getStatus()).isEqualTo(Response.Status.OK.getStatusCode());
+        assertThat(response.getEntity()).isEqualTo(responseUuid);
     }
 
     @Test
@@ -89,14 +140,14 @@ class InntektsmeldingRestTest {
         );
         when(k9inntektsmeldingTjeneste.hentForespørsel(forespørselUuid)).thenReturn(forespørsel);
         when(k9inntektsmeldingTjeneste.sendInntektsmelding(any(), any()))
-            .thenReturn(new SendInntektsmeldingResponse(true, responseUuid, null));
+            .thenReturn(new SendInntektsmeldingResponse(true, responseUuid, InntektsmeldingStatusDto.GODKJENT, null));
 
         // Act
         var response = inntektsmeldingRest.sendInntektsmelding(inntektsmeldingRequest);
 
         // Assert
         assertThat(response.getStatus()).isEqualTo(Response.Status.OK.getStatusCode());
-        assertThat(response.getEntity()).isEqualTo(responseUuid);
+        assertThat(response.getEntity()).isEqualTo(new SendInntektsmeldingResponsDto(responseUuid, InntektsmeldingStatus.GODKJENT));
     }
 
     @Test
@@ -135,14 +186,14 @@ class InntektsmeldingRestTest {
         var refusjonskravRequest = lagRefusjonskravOmsorgspengerRequest(orgnummer, gyldigOmsorgspengerInfo());
 
         when(k9inntektsmeldingTjeneste.sendRefusjonOmsorgspenger(any()))
-            .thenReturn(new SendRefusjonOmsorgspengerResponse(true, responseUuid, null));
+            .thenReturn(new SendRefusjonOmsorgspengerResponse(true, responseUuid, InntektsmeldingStatusDto.MOTTATT, null));
 
         // Act
         var response = inntektsmeldingRest.sendRefusjonskravOmsorgspenger(refusjonskravRequest);
 
         // Assert
         assertThat(response.getStatus()).isEqualTo(Response.Status.OK.getStatusCode());
-        assertThat(response.getEntity()).isEqualTo(responseUuid);
+        assertThat(response.getEntity()).isEqualTo(new SendInntektsmeldingResponsDto(responseUuid, InntektsmeldingStatus.MOTTATT));
         verify(tilgang).sjekkAtSystemHarTilgangTilOrganisasjon(new Organisasjonsnummer(orgnummer));
     }
 
@@ -169,7 +220,7 @@ class InntektsmeldingRestTest {
         var refusjonskravRequest = lagRefusjonskravOmsorgspengerRequest(orgnummer, gyldigOmsorgspengerInfo());
 
         when(k9inntektsmeldingTjeneste.sendRefusjonOmsorgspenger(any()))
-            .thenReturn(new SendRefusjonOmsorgspengerResponse(false, null,
+            .thenReturn(new SendRefusjonOmsorgspengerResponse(false, null, null,
                 new FeilInfo(FeilkodeDto.DUPLIKAT, "Duplikat innsending", "ref-1")));
 
         // Act
@@ -186,7 +237,7 @@ class InntektsmeldingRestTest {
         var refusjonskravRequest = lagRefusjonskravOmsorgspengerRequest(orgnummer, gyldigOmsorgspengerInfo());
 
         when(k9inntektsmeldingTjeneste.sendRefusjonOmsorgspenger(any()))
-            .thenReturn(new SendRefusjonOmsorgspengerResponse(false, null,
+            .thenReturn(new SendRefusjonOmsorgspengerResponse(false, null, null,
                 new FeilInfo(FeilkodeDto.NEDETID_AINNTEKT, "A-inntekt nede", "ref-2")));
 
         // Act
@@ -218,7 +269,7 @@ class InntektsmeldingRestTest {
         );
         when(k9inntektsmeldingTjeneste.hentForespørsel(forespørselUuid)).thenReturn(forespørsel);
         when(k9inntektsmeldingTjeneste.sendInntektsmelding(any(), any()))
-            .thenReturn(new SendInntektsmeldingResponse(false, null,
+            .thenReturn(new SendInntektsmeldingResponse(false, null, null,
                 new FeilInfo(FeilkodeDto.MANGLER_ARBEIDSFORHOLD, "Mangler arbeidsforhold", forespørselUuid.toString())));
 
         // Act
@@ -236,7 +287,7 @@ class InntektsmeldingRestTest {
         var refusjonskravRequest = lagRefusjonskravOmsorgspengerRequest("999999999", gyldigOmsorgspengerInfo());
 
         when(k9inntektsmeldingTjeneste.sendRefusjonOmsorgspenger(any()))
-            .thenReturn(new SendRefusjonOmsorgspengerResponse(false, null,
+            .thenReturn(new SendRefusjonOmsorgspengerResponse(false, null, null,
                 new FeilInfo(FeilkodeDto.MANGLER_ARBEIDSFORHOLD, "Mangler arbeidsforhold", null)));
 
         // Act
