@@ -43,7 +43,6 @@ import no.nav.k9.inntektsmelding.api.tjenester.eksterne.responses.SendInntektsme
 import no.nav.k9.inntektsmelding.api.typer.KodeverkMapper;
 import no.nav.k9.inntektsmelding.api.typer.Organisasjonsnummer;
 import no.nav.k9.inntektsmelding.felles.FeilkodeDto;
-import no.nav.k9.inntektsmelding.felles.InntektsmeldingStatusDto;
 
 @RequestScoped
 @Consumes(MediaType.APPLICATION_JSON)
@@ -134,7 +133,11 @@ public class InntektsmeldingRest {
         var response = k9inntektsmeldingTjeneste.sendInntektsmelding(inntektsmeldingRequest, forespørsel);
 
         if (response.success()) {
-            return Response.ok(lagSendInnSvar(response.inntektsmeldingUuid(), response.status())).build();
+            if (LocalDate.now(klokke).isBefore(NYTT_SVARFORMAT_FOM)) {
+                return Response.ok(response.inntektsmeldingUuid()).build();
+            }
+            return Response.ok(new SendInntektsmeldingResponsDto(response.inntektsmeldingUuid(),
+                KodeverkMapper.mapInntektsmeldingStatus(response.status()))).build();
         } else {
             var errorResponse = new ErrorResponse(response.feilinformasjon().feilkode().name(),
                 response.feilinformasjon().feilmelding(),
@@ -195,7 +198,11 @@ public class InntektsmeldingRest {
         var response = k9inntektsmeldingTjeneste.sendRefusjonOmsorgspenger(refusjonskravRequest);
 
         if (response.success()) {
-            return Response.ok(lagSendInnSvar(response.inntektsmeldingUuid(), response.status())).build();
+            if (LocalDate.now(klokke).isBefore(NYTT_SVARFORMAT_FOM)) {
+                return Response.ok(response.inntektsmeldingUuid()).build();
+            }
+            return Response.ok(new SendInntektsmeldingResponsDto(response.inntektsmeldingUuid(),
+                KodeverkMapper.mapInntektsmeldingStatus(response.status()))).build();
         } else {
             var errorResponse = new ErrorResponse(response.feilinformasjon().feilkode().name(),
                 response.feilinformasjon().feilmelding(),
@@ -319,12 +326,5 @@ public class InntektsmeldingRest {
 
     private boolean datoerErUgyldige(InntektsmeldingFilter filterRequest) {
         return filterRequest.fom() != null && filterRequest.tom() != null && filterRequest.fom().isAfter(filterRequest.tom());
-    }
-
-    private Object lagSendInnSvar(UUID inntektsmeldingId, InntektsmeldingStatusDto status) {
-        if (LocalDate.now(klokke).isBefore(NYTT_SVARFORMAT_FOM)) {
-            return inntektsmeldingId;
-        }
-        return new SendInntektsmeldingResponsDto(inntektsmeldingId, KodeverkMapper.mapInntektsmeldingStatus(status));
     }
 }
