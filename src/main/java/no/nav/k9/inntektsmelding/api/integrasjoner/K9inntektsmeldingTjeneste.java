@@ -149,7 +149,7 @@ public class K9inntektsmeldingTjeneste {
             response.endringAvInntektÅrsaker() == null ? List.of() : response.endringAvInntektÅrsaker().stream()
                 .map(e -> new Inntektsmelding.Endringsårsaker(mapEndringsårsakTilApiType(e.årsak()), e.fom(), e.tom(), e.bleKjentFom()))
                 .toList(),
-            mapInntektsmeldingStatusDto(response.status()),
+            KodeverkMapper.mapInntektsmeldingStatus(response.status()),
             mapOmsorgspengerTilDomeneobjekt(response.omsorgspenger()),
             KodeverkMapper.mapInnsendingstype(response.typeInnsending())
         );
@@ -365,14 +365,6 @@ public class K9inntektsmeldingTjeneste {
             case AVVIST -> InntektsmeldingStatusDto.AVVIST;
             case MOTTATT -> InntektsmeldingStatusDto.MOTTATT;
             case GODKJENT -> InntektsmeldingStatusDto.GODKJENT;
-        };
-    }
-
-    private InntektsmeldingStatus mapInntektsmeldingStatusDto(InntektsmeldingStatusDto status) {
-        return switch (status) {
-            case AVVIST -> InntektsmeldingStatus.AVVIST;
-            case MOTTATT -> InntektsmeldingStatus.MOTTATT;
-            case GODKJENT -> InntektsmeldingStatus.GODKJENT;
         };
     }
 

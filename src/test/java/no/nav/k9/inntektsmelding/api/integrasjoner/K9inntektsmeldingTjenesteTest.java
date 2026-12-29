@@ -165,7 +165,7 @@ class K9inntektsmeldingTjenesteTest {
             new Avsender("TestSystem", "1.0.0")
         );
         var responseUuid = UUID.randomUUID();
-        when(k9inntektsmeldingKlient.sendInntektsmelding(any())).thenReturn(new SendInntektsmeldingResponse(true, responseUuid, null));
+        when(k9inntektsmeldingKlient.sendInntektsmelding(any())).thenReturn(new SendInntektsmeldingResponse(true, responseUuid, InntektsmeldingStatusDto.GODKJENT, null));
 
         var response = k9inntektsmeldingTjeneste.sendInntektsmelding(inntektsmeldingRequest, forespørsel);
 
@@ -198,7 +198,7 @@ class K9inntektsmeldingTjenesteTest {
             new Avsender("TestSystem", "1.0.0")
         );
         var responseUuid = UUID.randomUUID();
-        when(k9inntektsmeldingKlient.sendInntektsmelding(any())).thenReturn(new SendInntektsmeldingResponse(true, responseUuid, null));
+        when(k9inntektsmeldingKlient.sendInntektsmelding(any())).thenReturn(new SendInntektsmeldingResponse(true, responseUuid, InntektsmeldingStatusDto.GODKJENT, null));
 
         var response = k9inntektsmeldingTjeneste.sendInntektsmelding(inntektsmeldingRequest, forespørsel);
 
@@ -235,7 +235,7 @@ class K9inntektsmeldingTjenesteTest {
             new Avsender("TestSystem", "1.0.0")
         );
         var responseUuid = UUID.randomUUID();
-        when(k9inntektsmeldingKlient.sendInntektsmelding(any())).thenReturn(new SendInntektsmeldingResponse(true, responseUuid, null));
+        when(k9inntektsmeldingKlient.sendInntektsmelding(any())).thenReturn(new SendInntektsmeldingResponse(true, responseUuid, InntektsmeldingStatusDto.GODKJENT, null));
 
         var response = k9inntektsmeldingTjeneste.sendInntektsmelding(inntektsmeldingRequest, forespørsel);
 
@@ -267,7 +267,7 @@ class K9inntektsmeldingTjenesteTest {
             new Avsender("TestSystem", "1.0.0")
         );
         var responseUuid = UUID.randomUUID();
-        when(k9inntektsmeldingKlient.sendInntektsmelding(any())).thenReturn(new SendInntektsmeldingResponse(true, responseUuid, null));
+        when(k9inntektsmeldingKlient.sendInntektsmelding(any())).thenReturn(new SendInntektsmeldingResponse(true, responseUuid, InntektsmeldingStatusDto.GODKJENT, null));
 
         var response = k9inntektsmeldingTjeneste.sendInntektsmelding(inntektsmeldingRequest, forespørsel);
 
